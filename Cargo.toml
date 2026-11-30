@@ -25,7 +25,6 @@ forge-sdk-v2 = { path = "../forge/forge-sdk-v2" }
 # --source-root .` and COMMITTED, so a plain `cargo build` needs no
 # transpiler on the machine.
 forge-lang-rt = { path = "../forge/forge-lang/crates/forge-lang-rt", features = ["sdk"] }
-forge-web    = { path = "../forge/forge-web/core" }
 forge-schema = { path = "../forge/forge-schema" }
 
 serde = { version = "1", features = ["derive"] }

@@ -39,7 +39,7 @@
 //! `props.data.<binding>`), falling through to the page renderer for routes.
 
 #[cfg(target_arch = "wasm32")]
-use forge_sdk_v2::{Guest, OpContext, OpError, OpInput, OpOutput, Response};
+use forge_sdk_v2::{Guest, OpError, OpInput, OpOutput};
 
 mod jgen;
 
@@ -50,21 +50,14 @@ mod seed;
 // an all-dialect crate; this re-export is what resolves it here.
 pub(crate) use jgen::fault;
 
-// Declarative pages (pages/**/*.page.{json,html,css}) register at link time
-// via the codegen build.rs emits into OUT_DIR.
-include!(concat!(env!("OUT_DIR"), "/declarative_pages.rs"));
-
 #[cfg(target_arch = "wasm32")]
 mod component_export {
     use super::*;
-    use serde_json::Value;
 
     pub struct Crm;
 
     impl Guest for Crm {
         fn handle(input: OpInput) -> Result<OpOutput, OpError> {
-            let parsed: Value = serde_json::from_str(&input.json)
-                .map_err(|e| OpError::BadRequest(format!("input is not valid JSON: {e}")))?;
             let ctx = forge_sdk_v2::op_context()
                 .map_err(|e| OpError::Internal(format!("op_context unavailable: {e}")))?;
 
@@ -83,32 +76,18 @@ mod component_export {
                 input.json.clone()
             };
 
-            // Every op is a dialect op now; the fallthrough is the SSR page
-            // dispatcher for routes.
+            // Every op is a dialect op now; declarative pages render host-side
+            // in forge-runtime-host (guest SSR dispatch retired in S11).
             let json = match crate::jgen::dispatch(
                 ctx.op_name.as_str(),
                 &input_json,
                 ctx.user_id.clone(),
             ) {
                 Some(r) => r?,
-                None => {
-                    let response = dispatch(&ctx, &parsed)
-                        .map_err(|e| OpError::Internal(format!("dispatch: {e}")))?;
-                    serde_json::to_string(&response)
-                        .map_err(|e| OpError::Internal(format!("encode response: {e}")))?
-                }
+                None => return Err(OpError::NotFound),
             };
             Ok(OpOutput { json })
         }
-    }
-
-    // Unauthenticated / forbidden requests land on the sign-in page (NOT /app,
-    // which would loop for an anon caller).
-    const DISPATCH_CONFIG: forge_web::DispatchConfig =
-        forge_web::DispatchConfig::new().with_forbidden_redirect("/login");
-
-    fn dispatch(ctx: &OpContext, input: &Value) -> Result<Response, String> {
-        forge_web::dispatch_with(ctx, input, DISPATCH_CONFIG)
     }
 
     forge_sdk_v2::export!(Crm with_types_in forge_sdk_v2);

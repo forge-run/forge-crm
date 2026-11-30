@@ -60,10 +60,6 @@ fn main() {
         };
     println!("cargo:warning=forge-crm pages: {} record(s)", page_records.len());
 
-    if let Err(e) = forge_web_build::emit_declarative_pages_register(&page_records, &out_env) {
-        panic!("forge-web-build emit_declarative_pages_register: {e}");
-    }
-
     // ── scoped + minified CSS bundle → static/app.<hash>.css ────
     let substrate_css = forge_web_build::substrate_css_string(&component_records, &page_records);
     match forge_web_build::collect_and_minify_css_with_substrate(
