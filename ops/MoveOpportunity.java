@@ -6,9 +6,9 @@
  */
 package forge.crm;
 
-import forge.Op;
-import forge.OpContext;
-import forge.OpError;
+import forge.Operation;
+import forge.OperationContext;
+import forge.OperationError;
 import forge.Storage;
 import forge.Value;
 
@@ -16,15 +16,15 @@ public final class MoveOpportunity {
 
     public record MoveOpportunityOutput(long committed) {}
 
-    @Op("move_opportunity")
-    public static MoveOpportunityOutput moveOpportunity(OpContext ctx, Value input) {
+    @Operation("move_opportunity")
+    public static MoveOpportunityOutput moveOpportunity(OperationContext ctx, Value input) {
         String id = input.get("id", "");
         if (id.equals("")) {
-            throw OpError.bad_request("id required");
+            throw OperationError.bad_request("id required");
         }
         String stageId = input.get("stage_id", "");
         if (stageId.equals("")) {
-            throw OpError.bad_request("stage_id required");
+            throw OperationError.bad_request("stage_id required");
         }
         Value res = Storage.mutate(Value.obj(
             "table", "opportunities",

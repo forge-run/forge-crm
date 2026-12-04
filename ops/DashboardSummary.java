@@ -27,8 +27,8 @@
  */
 package forge.crm;
 
-import forge.Op;
-import forge.OpContext;
+import forge.Operation;
+import forge.OperationContext;
 import forge.Storage;
 import forge.Value;
 
@@ -46,8 +46,8 @@ public final class DashboardSummary {
         String seed_diag
     ) {}
 
-    @Op("dashboard_summary")
-    public static DashboardSummaryOutput dashboardSummary(OpContext ctx, Value input) {
+    @Operation("dashboard_summary")
+    public static DashboardSummaryOutput dashboardSummary(OperationContext ctx, Value input) {
         List<Value> open = Storage.rows(Storage.query(Value.obj(
             "from", "opportunities",
             "filter", Value.obj("column", "status", "op", "eq", "value", "open"),

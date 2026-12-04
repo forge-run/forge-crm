@@ -6,9 +6,9 @@
 package forge.crm;
 
 import forge.Forge;
-import forge.Op;
-import forge.OpContext;
-import forge.OpError;
+import forge.Operation;
+import forge.OperationContext;
+import forge.OperationError;
 import forge.Storage;
 import forge.Value;
 
@@ -23,10 +23,10 @@ public final class ConvertLead {
     private static Inserted insert(String table, Value row, String uid, Value input) {
         String tenant = input.get("tenant_id", "");
         if (tenant.equals("")) {
-            throw OpError.forbidden();
+            throw OperationError.forbidden();
         }
         if (uid.equals("")) {
-            throw OpError.forbidden();
+            throw OperationError.forbidden();
         }
         row.set("tenant_id", tenant);
         row.set("owner_id", uid);
@@ -39,11 +39,11 @@ public final class ConvertLead {
         return new Inserted(id, res.get("committed", 0L));
     }
 
-    @Op("convert_lead")
-    public static ConvertLeadOutput convertLead(OpContext ctx, Value input) {
+    @Operation("convert_lead")
+    public static ConvertLeadOutput convertLead(OperationContext ctx, Value input) {
         String id = input.get("id", "");
         if (id.equals("")) {
-            throw OpError.bad_request("id required");
+            throw OperationError.bad_request("id required");
         }
         List<Value> leadRows = Storage.rows(Storage.query(Value.obj(
             "from", "leads",
@@ -51,7 +51,7 @@ public final class ConvertLead {
             "limit", 1L
         )));
         if (leadRows.isEmpty()) {
-            throw OpError.not_found();
+            throw OperationError.not_found();
         }
         Value lead = Forge.nth(leadRows, 0L);
         String uid = ctx.user_id();

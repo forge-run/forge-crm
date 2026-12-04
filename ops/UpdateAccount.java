@@ -10,9 +10,9 @@
  */
 package forge.crm;
 
-import forge.Op;
-import forge.OpContext;
-import forge.OpError;
+import forge.Operation;
+import forge.OperationContext;
+import forge.OperationError;
 import forge.Storage;
 import forge.Value;
 
@@ -22,11 +22,11 @@ public final class UpdateAccount {
 
     public record UpdateAccountOutput(long committed) {}
 
-    @Op("update_account")
-    public static UpdateAccountOutput updateAccount(OpContext ctx, Value input) {
+    @Operation("update_account")
+    public static UpdateAccountOutput updateAccount(OperationContext ctx, Value input) {
         String id = input.get("id", "");
         if (id.equals("")) {
-            throw OpError.bad_request("id required");
+            throw OperationError.bad_request("id required");
         }
         Value given = input.get("patch", Value.obj());
         Value patch = Value.obj();
@@ -37,7 +37,7 @@ public final class UpdateAccount {
             }
         }
         if (patch.keys().isEmpty()) {
-            throw OpError.bad_request("empty patch");
+            throw OperationError.bad_request("empty patch");
         }
         Value res = Storage.mutate(Value.obj(
             "table", "accounts",

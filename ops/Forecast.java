@@ -15,8 +15,8 @@
  */
 package forge.crm;
 
-import forge.Op;
-import forge.OpContext;
+import forge.Operation;
+import forge.OperationContext;
 import forge.Storage;
 import forge.Value;
 
@@ -69,8 +69,8 @@ public final class Forecast {
         return new StageRoll(st.get("name", ""), n, raw, raw * prob);
     }
 
-    @Op("forecast")
-    public static ForecastOutput forecast(OpContext ctx, Value input) {
+    @Operation("forecast")
+    public static ForecastOutput forecast(OperationContext ctx, Value input) {
         List<Value> stages = Storage.rows(Storage.query(Value.obj(
             "from", "pipeline_stages",
             "sort", Value.list(Value.obj("column", "position", "direction", "asc")),

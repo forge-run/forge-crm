@@ -4,9 +4,9 @@
 package forge.crm;
 
 import forge.Forge;
-import forge.Op;
-import forge.OpContext;
-import forge.OpError;
+import forge.Operation;
+import forge.OperationContext;
+import forge.OperationError;
 import forge.Storage;
 import forge.Value;
 
@@ -19,10 +19,10 @@ public final class LogActivity {
     private static LogActivityOutput insert(String table, Value row, String uid, Value input) {
         String tenant = input.get("tenant_id", "");
         if (tenant.equals("")) {
-            throw OpError.forbidden();
+            throw OperationError.forbidden();
         }
         if (uid.equals("")) {
-            throw OpError.forbidden();
+            throw OperationError.forbidden();
         }
         row.set("tenant_id", tenant);
         row.set("owner_id", uid);
@@ -35,11 +35,11 @@ public final class LogActivity {
         return new LogActivityOutput(id, res.get("committed", 0L));
     }
 
-    @Op("log_activity")
-    public static LogActivityOutput logActivity(OpContext ctx, Value input) {
+    @Operation("log_activity")
+    public static LogActivityOutput logActivity(OperationContext ctx, Value input) {
         String subject = input.get("subject", "");
         if (subject.equals("")) {
-            throw OpError.bad_request("subject required");
+            throw OperationError.bad_request("subject required");
         }
         String kind = input.get("kind", "");
         if (kind.equals("")) {

@@ -3,8 +3,8 @@
  */
 package forge.crm;
 
-import forge.Op;
-import forge.OpContext;
+import forge.Operation;
+import forge.OperationContext;
 import forge.Storage;
 import forge.Value;
 
@@ -14,8 +14,8 @@ public final class ListOpportunities {
 
     public record ListOpportunitiesOutput(long total, List<Value> rows) {}
 
-    @Op("list_opportunities")
-    public static ListOpportunitiesOutput listOpportunities(OpContext ctx, Value input) {
+    @Operation("list_opportunities")
+    public static ListOpportunitiesOutput listOpportunities(OperationContext ctx, Value input) {
         Value spec = Value.obj(
             "from", "opportunities",
             "sort", Value.list(Value.obj("column", "close_date", "direction", "asc")),

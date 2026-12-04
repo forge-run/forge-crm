@@ -5,9 +5,9 @@
 package forge.crm;
 
 import forge.Forge;
-import forge.Op;
-import forge.OpContext;
-import forge.OpError;
+import forge.Operation;
+import forge.OperationContext;
+import forge.OperationError;
 import forge.Storage;
 import forge.Value;
 
@@ -46,15 +46,15 @@ public final class GetOpportunity {
         )));
     }
 
-    @Op("get_opportunity")
-    public static GetOpportunityOutput getOpportunity(OpContext ctx, Value input) {
+    @Operation("get_opportunity")
+    public static GetOpportunityOutput getOpportunity(OperationContext ctx, Value input) {
         String id = input.get("id", "");
         if (id.equals("")) {
-            throw OpError.bad_request("id required");
+            throw OperationError.bad_request("id required");
         }
         Value opportunity = byId("opportunities", id);
         if (opportunity.isNull()) {
-            throw OpError.not_found();
+            throw OperationError.not_found();
         }
         Value account = Value.none();
         String accountId = opportunity.get("account_id", "");

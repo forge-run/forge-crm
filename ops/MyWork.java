@@ -5,8 +5,8 @@
  */
 package forge.crm;
 
-import forge.Op;
-import forge.OpContext;
+import forge.Operation;
+import forge.OperationContext;
 import forge.Storage;
 import forge.Value;
 
@@ -16,8 +16,8 @@ public final class MyWork {
 
     public record MyWorkOutput(List<Value> rows, long total) {}
 
-    @Op("my_work")
-    public static MyWorkOutput myWork(OpContext ctx, Value input) {
+    @Operation("my_work")
+    public static MyWorkOutput myWork(OperationContext ctx, Value input) {
         // The Rust op puts `ctx.user_id` (an Option) straight into the filter,
         // so an anonymous caller filters on JSON null. `Value.none()` is that
         // same request byte for byte.

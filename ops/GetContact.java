@@ -4,9 +4,9 @@
 package forge.crm;
 
 import forge.Forge;
-import forge.Op;
-import forge.OpContext;
-import forge.OpError;
+import forge.Operation;
+import forge.OperationContext;
+import forge.OperationError;
 import forge.Storage;
 import forge.Value;
 
@@ -16,11 +16,11 @@ public final class GetContact {
 
     public record GetContactOutput(Value contact, Value account, List<Value> activities) {}
 
-    @Op("get_contact")
-    public static GetContactOutput getContact(OpContext ctx, Value input) {
+    @Operation("get_contact")
+    public static GetContactOutput getContact(OperationContext ctx, Value input) {
         String id = input.get("id", "");
         if (id.equals("")) {
-            throw OpError.bad_request("id required");
+            throw OperationError.bad_request("id required");
         }
         List<Value> contactRows = Storage.rows(Storage.query(Value.obj(
             "from", "contacts",
@@ -28,7 +28,7 @@ public final class GetContact {
             "limit", 1L
         )));
         if (contactRows.isEmpty()) {
-            throw OpError.not_found();
+            throw OperationError.not_found();
         }
         Value contact = Forge.nth(contactRows, 0L);
 

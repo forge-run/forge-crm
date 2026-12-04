@@ -12,7 +12,7 @@
   "rendering": "BufferedHtml",
   "data": {
     "work": {
-      "query": "@op:crm::my_work",
+      "query": "@operation:crm::my_work",
       "params": {},
       "default": {
         "rows": [],

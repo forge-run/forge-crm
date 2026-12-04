@@ -5,9 +5,9 @@
 package forge.crm;
 
 import forge.Forge;
-import forge.Op;
-import forge.OpContext;
-import forge.OpError;
+import forge.Operation;
+import forge.OperationContext;
+import forge.OperationError;
 import forge.Storage;
 import forge.Value;
 
@@ -20,10 +20,10 @@ public final class CreateContact {
     private static CreateContactOutput insert(String table, Value row, String uid, Value input) {
         String tenant = input.get("tenant_id", "");
         if (tenant.equals("")) {
-            throw OpError.forbidden();
+            throw OperationError.forbidden();
         }
         if (uid.equals("")) {
-            throw OpError.forbidden();
+            throw OperationError.forbidden();
         }
         row.set("tenant_id", tenant);
         row.set("owner_id", uid);
@@ -36,11 +36,11 @@ public final class CreateContact {
         return new CreateContactOutput(id, res.get("committed", 0L));
     }
 
-    @Op("create_contact")
-    public static CreateContactOutput createContact(OpContext ctx, Value input) {
+    @Operation("create_contact")
+    public static CreateContactOutput createContact(OperationContext ctx, Value input) {
         String first = input.get("first_name", "");
         if (first.equals("")) {
-            throw OpError.bad_request("first_name required");
+            throw OperationError.bad_request("first_name required");
         }
         Value row = Value.obj("first_name", first);
         String lastName = input.get("last_name", "");

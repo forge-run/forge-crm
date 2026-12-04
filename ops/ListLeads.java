@@ -3,8 +3,8 @@
  */
 package forge.crm;
 
-import forge.Op;
-import forge.OpContext;
+import forge.Operation;
+import forge.OperationContext;
 import forge.Storage;
 import forge.Value;
 
@@ -14,8 +14,8 @@ public final class ListLeads {
 
     public record ListLeadsOutput(long total, List<Value> rows) {}
 
-    @Op("list_leads")
-    public static ListLeadsOutput listLeads(OpContext ctx, Value input) {
+    @Operation("list_leads")
+    public static ListLeadsOutput listLeads(OperationContext ctx, Value input) {
         Value spec = Value.obj(
             "from", "leads",
             "filter", Value.obj("column", "converted", "op", "eq", "value", false),

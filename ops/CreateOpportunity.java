@@ -11,9 +11,9 @@
 package forge.crm;
 
 import forge.Forge;
-import forge.Op;
-import forge.OpContext;
-import forge.OpError;
+import forge.Operation;
+import forge.OperationContext;
+import forge.OperationError;
 import forge.Storage;
 import forge.Value;
 
@@ -30,10 +30,10 @@ public final class CreateOpportunity {
     private static CreateOpportunityOutput insert(String table, Value row, String uid, Value input) {
         String tenant = input.get("tenant_id", "");
         if (tenant.equals("")) {
-            throw OpError.forbidden();
+            throw OperationError.forbidden();
         }
         if (uid.equals("")) {
-            throw OpError.forbidden();
+            throw OperationError.forbidden();
         }
         row.set("tenant_id", tenant);
         row.set("owner_id", uid);
@@ -46,11 +46,11 @@ public final class CreateOpportunity {
         return new CreateOpportunityOutput(id, res.get("committed", 0L));
     }
 
-    @Op("create_opportunity")
-    public static CreateOpportunityOutput createOpportunity(OpContext ctx, Value input) {
+    @Operation("create_opportunity")
+    public static CreateOpportunityOutput createOpportunity(OperationContext ctx, Value input) {
         String name = input.get("name", "");
         if (name.equals("")) {
-            throw OpError.bad_request("name required");
+            throw OperationError.bad_request("name required");
         }
         Value row = Value.obj("name", name);
         String account_id = input.get("account_id", "");

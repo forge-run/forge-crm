@@ -51,7 +51,7 @@ Not a dashboard bolted onto a database — work surfaces tied to the sales lifec
 | **Worklists** | `/app/{accounts,contacts,opportunities}` | Searchable, filterable lists that link into the workbench. |
 | **Forecast** | `/app/forecast` | Weighted pipeline (amount × stage probability), win rate, lead→won funnel. |
 
-Every action a human takes here is a `@op:crm::*` operation — which is **also** the MCP tool an agent calls. The human workbench and the agent operate the same surface, under the same row-level security.
+Every action a human takes here is a `@operation:crm::*` operation — which is **also** the MCP tool an agent calls. The human workbench and the agent operate the same surface, under the same row-level security.
 
 ```
 schemas/        ← the data model: one JSON file per table (the crown jewel — pure declarative config)

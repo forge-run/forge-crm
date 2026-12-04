@@ -5,9 +5,9 @@
 package forge.crm;
 
 import forge.Forge;
-import forge.Op;
-import forge.OpContext;
-import forge.OpError;
+import forge.Operation;
+import forge.OperationContext;
+import forge.OperationError;
 import forge.Storage;
 import forge.Value;
 
@@ -58,15 +58,15 @@ public final class GetAccount {
         )));
     }
 
-    @Op("get_account")
-    public static GetAccountOutput getAccount(OpContext ctx, Value input) {
+    @Operation("get_account")
+    public static GetAccountOutput getAccount(OperationContext ctx, Value input) {
         String id = input.get("id", "");
         if (id.equals("")) {
-            throw OpError.bad_request("id required");
+            throw OperationError.bad_request("id required");
         }
         Value account = byId("accounts", id);
         if (account.isNull()) {
-            throw OpError.not_found();
+            throw OperationError.not_found();
         }
         return new GetAccountOutput(
             account,

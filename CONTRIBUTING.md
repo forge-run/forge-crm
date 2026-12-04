@@ -45,7 +45,7 @@ It compiles into every query — there's no app code to keep in sync, and no pat
 
 ## Change a screen
 
-Pages are server-rendered: a `.page.json` (route + auth + data bindings) and a `.page.html` (template). Edit the template; bind any data you need through an `@op:crm::<name>` operation declared in `service.json`.
+Pages are server-rendered: a `.page.json` (route + auth + data bindings) and a `.page.html` (template). Edit the template; bind any data you need through an `@operation:crm::<name>` operation declared in `service.json`.
 
 ## Let an agent do it
 

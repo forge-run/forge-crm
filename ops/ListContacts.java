@@ -6,8 +6,8 @@
  */
 package forge.crm;
 
-import forge.Op;
-import forge.OpContext;
+import forge.Operation;
+import forge.OperationContext;
 import forge.Storage;
 import forge.Value;
 
@@ -17,8 +17,8 @@ public final class ListContacts {
 
     public record ListContactsOutput(long total, List<Value> rows) {}
 
-    @Op("list_contacts")
-    public static ListContactsOutput listContacts(OpContext ctx, Value input) {
+    @Operation("list_contacts")
+    public static ListContactsOutput listContacts(OperationContext ctx, Value input) {
         Value spec = Value.obj(
             "from", "contacts",
             "sort", Value.list(Value.obj("column", "created_at", "direction", "desc")),

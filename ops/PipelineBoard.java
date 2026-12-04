@@ -12,8 +12,8 @@
  */
 package forge.crm;
 
-import forge.Op;
-import forge.OpContext;
+import forge.Operation;
+import forge.OperationContext;
 import forge.Storage;
 import forge.Value;
 
@@ -51,8 +51,8 @@ public final class PipelineBoard {
         return new BoardColumn(stage, in_stage, total, in_stage.size());
     }
 
-    @Op("pipeline_board")
-    public static PipelineBoardOutput pipelineBoard(OpContext ctx, Value input) {
+    @Operation("pipeline_board")
+    public static PipelineBoardOutput pipelineBoard(OperationContext ctx, Value input) {
         List<Value> stages = Storage.rows(Storage.query(Value.obj(
             "from", "pipeline_stages",
             "sort", Value.list(Value.obj("column", "position", "direction", "asc")),
