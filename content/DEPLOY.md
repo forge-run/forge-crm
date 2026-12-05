@@ -1,93 +1,81 @@
 # Deploying Forge CRM to `demos.forge.run`
 
-Standing up the `demos` workspace on the branded `demos.forge.run` host is a
-**control-plane + edge** task, not a plain `forge deploy`. Steps marked
-**[operator]** need control-plane admin / DNS / edge access and are run by a
-platform operator — they're listed here so the sequence is one place.
+Standing up the `demos` workspace on the branded `demos.forge.run` host combines
+self-serve workspace creation + `forge push` with operator-only custom domain
+and edge setup. Steps marked **[operator]** require control-plane admin / DNS
+access.
 
-> ⚠ Never commit the CP admin token, DNS API keys, or edge SSH config. They
+> Never commit the CP admin token, DNS API keys, or operator SSH config. They
 > live in the operator's environment, not in this repo.
 
-## 0. Re-authenticate the CLI
+## 0. Authenticate the CLI
 
 ```bash
 forge login            # browser device flow against app.forge.run
 forge whoami           # confirm subject + role
 ```
 
-## 1. Create the `demos` workspace  (self-serve)
+## 1. Create the `demos` workspace (self-serve)
 
-In the portal: `app.forge.run` → your tenant → **Workspaces → + Create** →
-name it `demos`. Note its workspace id (`ws-…`) and default host. Then point
-the CLI at it:
+In the portal: `app.forge.run` → your organization → **Workspaces → + Create** →
+name it `demos`. Note its workspace ID (`ws-…`) and default host, then select
+it in the CLI:
 
 ```bash
-forge tenant use <tenant_id>
+forge tenant use <org_id>
 forge ws use <demos_workspace_id>
 ```
 
-## 2. Claim the hostname + issue the cert  **[operator]**
+## 2. Claim the hostname and issue the certificate **[operator]**
 
 ```bash
 export FORGE_CP_URL=...            # control-plane URL (operator env)
-export FORGE_ADMIN_TOKEN=...       # operator admin token (NEVER commit)
+export FORGE_ADMIN_TOKEN=...       # operator admin token (never commit)
 
-forge domain add demos.forge.run           # → prints a DNS TXT record to add
-# add the TXT record in the forge.run DNS zone (Cloudflare/registrar) [operator]
-forge domain validate demos.forge.run      # polls ACME; issues + serves the cert
+forge domain add demos.forge.run           # prints the DNS TXT record to add
+# Add the TXT record in the forge.run DNS zone [operator]
+forge domain validate demos.forge.run      # polls ACME; issues + serves cert via forge-edge
 forge domain status demos.forge.run        # confirm: validated + cert active
 ```
 
-## 3. DNS for the host  **[operator]**
+## 3. DNS for the host **[operator]**
 
-In the `forge.run` zone, add `demos` → the edge (same target as
-`app.forge.run` — a CNAME/A to the edge, proxied). Propagation + the
-routing-table poll make the host live at the edge.
+In the `forge.run` zone, point `demos` at the edge (same target as
+`app.forge.run`). Once DNS propagates and `forge-edge` polls the updated
+control-plane routing table, `demos.forge.run` routes directly to the `demos`
+workspace.
 
-## 4. Edge routing (Caddy)  **[operator]**
+## 4. Schema, operations, and deployment
 
-Add a reverse_proxy for `demos.forge.run` → the `demos` workspace's
-forge-agent, mirroring the existing `app.forge.run` block. Roll it
-**surgically** (scp the edited Caddyfile + `caddy validate` + reload) — do
-**not** run a full `just sync-config`, which sweeps drift and bounces the
-agent fleet.
+> **Migration status (2026-12-05):** `forge-crm`'s 22 Java operations
+> (`ops/*.java`) and declarative page bindings (`pages/**/*.page.{json,html}`)
+> have been migrated to ADR 0042 vocabulary (`@Operation`, `OperationContext`,
+> `@operation:crm::*`). The repository still uses the pre-interpreted single-app
+> layout (`app.json`, `service.json`, `pages/{anon,app}/*.page.{json,html,css}`,
+> `components/crm_shell.component.*`, and `Cargo.toml`/`build.rs` compiling
+> `src/jgen/`). Full migration to the interpreted multi-domain workspace layout
+> (`workspace.json`, `.forge-interpret`, `domains/`, TSX `apps/`) and updating
+> `Cargo.toml`'s `forge-sdk-v2` path dependency to `forge-sdk` is tracked as
+> follow-up work.
 
-```caddyfile
-demos.forge.run {
-    reverse_proxy <demos-workspace-agent-upstream>
-    # mirror the headers/XFH handling from the app.forge.run block
-}
-```
+Until that migration lands, deploying this repo requires:
 
-## 5. Apply the schema + ship the app
+1. Updating `Cargo.toml` to point at `../forge/forge-sdk` (renamed from
+   `forge-sdk-v2`) if building from the monorepo working root, or completing
+   the interpreted workspace migration (`workspace.json` + `.forge-interpret` +
+   `forge check` + `forge push`).
+2. Applying the table schemas under `schemas/*.json`.
+3. Pushing desired state to the `demos` workspace's `forge-git` remote once
+   migrated (`forge push`).
 
-```bash
-for f in schemas/*.json; do forge schema apply "$f"; done
-forge build
-forge ship \
-  --manifest service.json \
-  --wasm target/wasm32-wasip1/release/forge_crm.wasm \
-  --app-manifest app.json \
-  --static-dir static
-```
-
-`app.json` already claims `demos.forge.run` with the `app` + `auth` surfaces.
-
-## 6. Verify
+## 5. Verify
 
 ```bash
+curl -s -o /dev/null -w "%{http_code}\n" https://demos.forge.run/
+curl -s -o /dev/null -w "%{http_code}\n" https://demos.forge.run/login
 curl -s -o /dev/null -w "%{http_code}\n" https://demos.forge.run/app
 ```
 
-Then open `https://demos.forge.run/app` and walk the workbench / pipeline /
-lead inbox.
-
----
-
-### Known gap before this is demo-ready
-
-The CRM currently ships **authenticated app pages only** — there's no login
-UI yet, so an unauthenticated hit to `/app` has nowhere to land. Before the
-demo is usable end-to-end, add an `auth`-surface login page (the
-forge-portal-web `pages/anon/login_form.*` is the reference) or front it with
-the platform's shared auth. Tracked as the next build item.
+`pages/anon/index.page.*` and `pages/anon/login.page.*` provide the public
+landing and login screens; once signed in, walk `/app`, `/app/pipeline`,
+`/app/leads`, and the account/contact/opportunity workbenches.

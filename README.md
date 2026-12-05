@@ -54,39 +54,39 @@ Not a dashboard bolted onto a database — work surfaces tied to the sales lifec
 Every action a human takes here is a `@operation:crm::*` operation — which is **also** the MCP tool an agent calls. The human workbench and the agent operate the same surface, under the same row-level security.
 
 ```
-schemas/        ← the data model: one JSON file per table (the crown jewel — pure declarative config)
-pages/          ← the UI: server-rendered pages (.page.json route + .page.html template + .page.css)
-components/     ← reusable UI pieces (record table, pipeline column, stat tiles, app shell)
-src/            ← a THIN operations layer: storage-query wrappers that pages bind to (boilerplate, no business secrets)
-content/        ← optional seed data + docs
+schemas/        ← the data model: one JSON file per table (pure declarative config)
+ops/            ← 22 Java operations (@Operation, OperationContext — migrated to ADR 0042)
+pages/          ← server-rendered pages (pages/anon/{index,login} + pages/app/*)
+components/     ← reusable UI shell (crm_shell.component.{json,html,css})
+src/            ← emitted Rust wrapper (src/jgen/) + seed helper; Cargo.toml / build.rs
+content/        ← deploy & migration docs
 app.json        ← branding, auth providers, hosts
-service.json    ← the service manifest: which tables the ops touch + the op contracts
+service.json    ← the service manifest: which tables the operations touch + contracts
 ```
 
 ---
 
-## Quickstart
+## Status & Quickstart
 
-You need the [`forge` CLI](https://forge.run/docs/reference/cli) and a Forge workspace (`forge login`).
+> **Migration note (2026-12-05):** `ops/*.java` and `pages/**` have been
+> migrated to ADR 0042 canonical vocabulary (`@Operation`, `OperationContext`,
+> `@operation:crm::*`). The repository is currently in transition from the
+> legacy compiled-WASM single-app scaffold (`app.json` + `Cargo.toml` — whose
+> monorepo path dep still references pre-rename `../forge/forge-sdk-v2`) to
+> Forge's interpreted workspace model (`.forge-interpret`, `workspace.json`,
+> `forge check` / `forge test` / `forge push` — D-106, no customer build step).
+> See [`content/DEPLOY.md`](content/DEPLOY.md) for current deployment notes.
+
+For new Forge workspaces using the current interpreted loop (no local build):
 
 ```bash
-# 1. Apply the data model (creates the tables + RLS + the derived API)
-for f in schemas/*.json; do forge schema apply "$f"; done
-
-# 2. Build the thin operations layer to WASM (validates pages + components too)
-forge build
-
-# 3. Ship it — static assets upload before the deploy (edge-cache safe)
-forge ship \
-  --manifest service.json \
-  --wasm target/wasm32-wasip1/release/forge_crm.wasm \
-  --app-manifest app.json \
-  --static-dir static
+forge login
+forge check
+forge test
+forge push
 ```
 
-Open your workspace host and you have a CRM. Point a custom domain at it in `app.json` when you're ready.
-
-> **Migrating off another CRM?** The data model maps cleanly onto Salesforce's core objects (Account / Contact / Lead / Opportunity / Activity). An import agent that reads a Salesforce export and lands it here is on the roadmap — see [`content/MIGRATION.md`](content/MIGRATION.md).
+> **Migrating off another CRM?** The data model maps cleanly onto Salesforce's core objects (Account / Contact / Lead / Opportunity / Activity). See [`content/MIGRATION.md`](content/MIGRATION.md).
 
 ---
 
