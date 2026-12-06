@@ -28,8 +28,7 @@ table opportunities extends Record {
   currency: string? = "USD"
 
   @label("Status")
-  @in(["open", "won", "lost"])
-  status: string? = "open"
+  status: OpportunityStatus? = open
 
   @label("Probability %")
   @min(0)

@@ -36,8 +36,7 @@ table contacts extends Record {
   department: string?
 
   @label("Status")
-  @in(["active", "inactive"])
-  status: string? = "active"
+  status: ContactStatus? = active
 
   index (tenant_id, account_id)
   index (tenant_id, last_name)

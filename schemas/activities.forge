@@ -8,8 +8,7 @@ table activities extends Record {
   owner_id: uuid?
 
   @label("Kind")
-  @in(["call", "email", "meeting", "note", "task"])
-  kind: string = "note"
+  kind: ActivityKind = note
 
   @label("Subject")
   @max(280)
@@ -20,8 +19,7 @@ table activities extends Record {
   body: string?
 
   @label("Related to")
-  @in(["account", "contact", "lead", "opportunity"])
-  related_type: string?
+  related_type: ActivityTarget?
 
   @label("Related record")
   related_id: uuid?

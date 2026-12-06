@@ -1,0 +1,67 @@
+enum AccountIndustry {
+  technology
+  finance
+  healthcare
+  retail
+  manufacturing
+  media
+  education
+  government
+  other
+}
+
+enum AccountType {
+  prospect
+  customer
+  partner
+  former_customer
+  other
+}
+
+enum ActivityKind {
+  call
+  email
+  meeting
+  note
+  task
+}
+
+enum ActivityTarget {
+  account
+  contact
+  lead
+  opportunity
+}
+
+enum ContactStatus {
+  active
+  inactive
+}
+
+enum LeadStatus {
+  new
+  working
+  qualified
+  unqualified
+}
+
+enum LeadSource {
+  web
+  referral
+  event
+  outbound
+  partner
+  other
+}
+
+enum LeadRating {
+  hot
+  warm
+  cold
+}
+
+enum OpportunityStatus {
+  open
+  won
+  lost
+}

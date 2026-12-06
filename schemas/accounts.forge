@@ -20,12 +20,10 @@ table accounts extends Record {
   website: string?
 
   @label("Industry")
-  @in(["technology", "finance", "healthcare", "retail", "manufacturing", "media", "education", "government", "other"])
-  industry: string?
+  industry: AccountIndustry?
 
   @label("Type")
-  @in(["prospect", "customer", "partner", "former_customer", "other"])
-  type: string? = "prospect"
+  type: AccountType? = prospect
 
   @label("Employees")
   @min(0)

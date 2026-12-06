@@ -32,16 +32,13 @@ table leads extends Record {
   title: string?
 
   @label("Status")
-  @in(["new", "working", "qualified", "unqualified"])
-  status: string? = "new"
+  status: LeadStatus? = new
 
   @label("Source")
-  @in(["web", "referral", "event", "outbound", "partner", "other"])
-  source: string?
+  source: LeadSource?
 
   @label("Rating")
-  @in(["hot", "warm", "cold"])
-  rating: string?
+  rating: LeadRating?
 
   @label("Converted")
   converted: bool? = false
