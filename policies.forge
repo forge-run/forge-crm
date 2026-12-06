@@ -1,0 +1,5 @@
+/// Shared row-level security policies for Forge CRM.
+/// Restrict every operation to rows belonging to the caller's active tenant claim.
+policy tenant_isolation {
+  tenant_id == $claims.tenant_id
+}

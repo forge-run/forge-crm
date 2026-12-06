@@ -1,0 +1,30 @@
+/// An unqualified prospect — the top of the funnel, before they're worth an account + opportunity. Convert a qualified lead into a contact and a deal.
+@label("Lead")
+table leads extends Record {
+  tenant_id: uuid @label("Tenant")
+  owner_id: uuid? @label("Owner")
+  first_name: string @label("First name") @max(120)
+  last_name: string? @label("Last name") @max(120)
+  email: string? @label("Email") @max(320)
+  phone: string? @label("Phone") @max(40)
+  company: string? @label("Company") @max(200)
+  title: string? @label("Job title") @max(160)
+  status: string? = "new" @label("Status") @in(["new", "working", "qualified", "unqualified"])
+  source: string? @label("Source") @in(["web", "referral", "event", "outbound", "partner", "other"])
+  rating: string? @label("Rating") @in(["hot", "warm", "cold"])
+  converted: bool? = false @label("Converted")
+  converted_contact_id: uuid? -> contacts.id @label("Converted contact") @on_delete("set_null")
+
+  index (tenant_id, status)
+  index (tenant_id, owner_id)
+
+  api {
+    access: read_write
+    filterable: ["status", "source", "rating", "owner_id", "converted", "created_at"]
+    sortable: ["created_at", "last_name", "rating"]
+    default_sort: "created_at"
+    default_sort_dir: "desc"
+  }
+
+  use policy tenant_isolation for [select, insert, update, delete]
+}

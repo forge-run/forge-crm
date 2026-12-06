@@ -1,0 +1,29 @@
+/// A deal in flight — an amount, a close date, and a stage it's moving through. The thing the whole CRM exists to close.
+@label("Opportunity")
+table opportunities extends Record {
+  tenant_id: uuid @label("Tenant")
+  owner_id: uuid? @label("Owner")
+  name: string @label("Opportunity name") @max(200)
+  account_id: uuid? -> accounts.id @label("Account") @on_delete("set_null")
+  stage_id: uuid? -> pipeline_stages.id @label("Stage") @on_delete("set_null")
+  amount: float64? @label("Amount") @min(0)
+  currency: string? = "USD" @label("Currency") @max(3)
+  status: string? = "open" @label("Status") @in(["open", "won", "lost"])
+  probability: int64? @label("Probability %") @min(0) @max(100)
+  close_date: date? @label("Expected close")
+  description: string? @label("Description") @sanitize("strip_html")
+
+  index (tenant_id, stage_id)
+  index (tenant_id, status)
+  index (tenant_id, account_id)
+
+  api {
+    access: read_write
+    filterable: ["account_id", "stage_id", "status", "owner_id", "close_date", "created_at"]
+    sortable: ["close_date", "amount", "created_at"]
+    default_sort: "close_date"
+    default_sort_dir: "asc"
+  }
+
+  use policy tenant_isolation for [select, insert, update, delete]
+}

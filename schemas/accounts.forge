@@ -1,0 +1,30 @@
+/// A company you sell to. The organization that contacts belong to and opportunities are won against.
+@label("Account")
+table accounts extends Record {
+  tenant_id: uuid @label("Tenant")
+  owner_id: uuid? @label("Owner")
+  name: string @label("Account name") @max(200)
+  domain: string? @label("Domain") @max(200)
+  website: string? @label("Website") @max(400)
+  industry: string? @label("Industry") @in(["technology", "finance", "healthcare", "retail", "manufacturing", "media", "education", "government", "other"])
+  type: string? = "prospect" @label("Type") @in(["prospect", "customer", "partner", "former_customer", "other"])
+  employee_count: int64? @label("Employees") @min(0)
+  annual_revenue: float64? @label("Annual revenue") @min(0)
+  phone: string? @label("Phone") @max(40)
+  billing_city: string? @label("City") @max(120)
+  billing_country: string? @label("Country") @max(120)
+  description: string? @label("Description") @sanitize("strip_html")
+
+  index (tenant_id, name)
+  index (tenant_id, owner_id)
+
+  api {
+    access: read_write
+    filterable: ["type", "industry", "owner_id", "created_at"]
+    sortable: ["name", "created_at", "annual_revenue"]
+    default_sort: "created_at"
+    default_sort_dir: "desc"
+  }
+
+  use policy tenant_isolation for [select, insert, update, delete]
+}

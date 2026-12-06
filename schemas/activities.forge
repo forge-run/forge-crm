@@ -1,0 +1,26 @@
+/// A logged interaction — a call, email, meeting, note, or task — attached to any record (account, contact, lead, or opportunity). The timeline of what actually happened.
+@label("Activity")
+table activities extends Record {
+  tenant_id: uuid @label("Tenant")
+  owner_id: uuid? @label("Owner")
+  kind: string = "note" @label("Kind") @in(["call", "email", "meeting", "note", "task"])
+  subject: string @label("Subject") @max(280)
+  body: string? @label("Details") @sanitize("strip_html")
+  related_type: string? @label("Related to") @in(["account", "contact", "lead", "opportunity"])
+  related_id: uuid? @label("Related record")
+  due_at: timestamp? @label("Due / scheduled")
+  completed: bool? = false @label("Completed")
+
+  index (tenant_id, related_type, related_id)
+  index (tenant_id, owner_id, completed)
+
+  api {
+    access: read_write
+    filterable: ["kind", "related_type", "related_id", "completed", "owner_id", "due_at", "created_at"]
+    sortable: ["due_at", "created_at"]
+    default_sort: "created_at"
+    default_sort_dir: "desc"
+  }
+
+  use policy tenant_isolation for [select, insert, update, delete]
+}

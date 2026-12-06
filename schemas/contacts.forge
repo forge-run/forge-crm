@@ -1,0 +1,27 @@
+/// A person at an account — the human you actually talk to.
+@label("Contact")
+table contacts extends Record {
+  tenant_id: uuid @label("Tenant")
+  owner_id: uuid? @label("Owner")
+  account_id: uuid? -> accounts.id @label("Account") @on_delete("set_null")
+  first_name: string @label("First name") @max(120)
+  last_name: string? @label("Last name") @max(120)
+  email: string? @label("Email") @max(320)
+  phone: string? @label("Phone") @max(40)
+  title: string? @label("Job title") @max(160)
+  department: string? @label("Department") @max(120)
+  status: string? = "active" @label("Status") @in(["active", "inactive"])
+
+  index (tenant_id, account_id)
+  index (tenant_id, last_name)
+
+  api {
+    access: read_write
+    filterable: ["account_id", "owner_id", "status", "created_at"]
+    sortable: ["last_name", "first_name", "created_at"]
+    default_sort: "created_at"
+    default_sort_dir: "desc"
+  }
+
+  use policy tenant_isolation for [select, insert, update, delete]
+}

@@ -1,0 +1,311 @@
+type PipelineColumn {
+  stage: json?
+  opportunities: json[]?
+  total_value: float64?
+  count: int64?
+}
+
+service workspace {
+  api_version: 1
+  surface: [app]
+
+  limits {
+    memory_mb: 32
+    timeout_ms: 5000
+  }
+
+  query dashboard_summary {
+    auth: authenticated
+    idempotency: idempotent
+    input {
+    }
+    output {
+      open_opportunities: int64?
+      open_pipeline_value: float64?
+      won_this_period: int64?
+      contacts_total: int64?
+      leads_open: int64?
+      recent_activities: json[]?
+    }
+  }
+
+  query list_accounts {
+    auth: authenticated
+    idempotency: idempotent
+    input {
+      search: string?
+    }
+    output {
+      rows: json[]?
+      total: int64?
+    }
+  }
+
+  query list_contacts {
+    auth: authenticated
+    idempotency: idempotent
+    input {
+      search: string?
+      account_id: string?
+    }
+    output {
+      rows: json[]?
+      total: int64?
+    }
+  }
+
+  query get_contact {
+    auth: authenticated
+    idempotency: idempotent
+    input {
+      id: string
+    }
+    output {
+      contact: json?
+      account: json?
+      activities: json[]?
+    }
+  }
+
+  query list_leads {
+    auth: authenticated
+    idempotency: idempotent
+    input {
+      status: string?
+    }
+    output {
+      rows: json[]?
+      total: int64?
+    }
+  }
+
+  query pipeline_board {
+    auth: authenticated
+    idempotency: idempotent
+    input {
+    }
+    output {
+      columns: PipelineColumn[]?
+    }
+  }
+
+  mutation create_account {
+    auth: authenticated
+    idempotency: non_idempotent
+    input {
+      name: string
+      domain: string?
+      industry: string?
+      type: string?
+    }
+    output {
+      id: string?
+      committed: int64?
+    }
+  }
+
+  mutation create_contact {
+    auth: authenticated
+    idempotency: non_idempotent
+    input {
+      first_name: string
+      last_name: string?
+      email: string?
+      phone: string?
+      title: string?
+      account_id: string?
+    }
+    output {
+      id: string?
+      committed: int64?
+    }
+  }
+
+  mutation create_opportunity {
+    auth: authenticated
+    idempotency: non_idempotent
+    input {
+      name: string
+      account_id: string?
+      amount: float64?
+      stage_id: string?
+      close_date: string?
+    }
+    output {
+      id: string?
+      committed: int64?
+    }
+  }
+
+  mutation move_opportunity {
+    auth: authenticated
+    idempotency: idempotent
+    input {
+      id: string
+      stage_id: string
+    }
+    output {
+      committed: int64?
+    }
+  }
+
+  mutation log_activity {
+    auth: authenticated
+    idempotency: non_idempotent
+    input {
+      kind: string?
+      subject: string
+      body: string?
+      related_type: string?
+      related_id: string?
+      due_at: string?
+    }
+    output {
+      id: string?
+      committed: int64?
+    }
+  }
+
+  mutation convert_lead {
+    auth: authenticated
+    idempotency: non_idempotent
+    input {
+      id: string
+      create_opportunity: bool?
+    }
+    output {
+      contact_id: string?
+      account_id: string?
+      opportunity_id: string?
+    }
+  }
+
+  query get_account {
+    auth: authenticated
+    idempotency: idempotent
+    input {
+      id: string
+    }
+    output {
+      account: json?
+      contacts: json[]?
+      opportunities: json[]?
+      activities: json[]?
+    }
+  }
+
+  query get_opportunity {
+    auth: authenticated
+    idempotency: idempotent
+    input {
+      id: string
+    }
+    output {
+      opportunity: json?
+      account: json?
+      stages: json[]?
+      activities: json[]?
+    }
+  }
+
+  query list_opportunities {
+    auth: authenticated
+    idempotency: idempotent
+    input {
+      status: string?
+      owner: string?
+    }
+    output {
+      rows: json[]?
+      total: int64?
+    }
+  }
+
+  query my_work {
+    auth: authenticated
+    idempotency: idempotent
+    input {
+      owner_id: string?
+    }
+    output {
+      overdue: json[]?
+      today: json[]?
+      upcoming: json[]?
+    }
+  }
+
+  query forecast {
+    auth: authenticated
+    idempotency: idempotent
+    input {
+    }
+    output {
+      weighted_total: float64?
+      by_stage: json[]?
+      won: int64?
+      lost: int64?
+      win_rate: float64?
+      funnel: json?
+    }
+  }
+
+  mutation update_account {
+    auth: authenticated
+    idempotency: idempotent
+    input {
+      id: string
+      patch: json
+    }
+    output {
+      committed: int64?
+    }
+  }
+
+  mutation update_contact {
+    auth: authenticated
+    idempotency: idempotent
+    input {
+      id: string
+      patch: json
+    }
+    output {
+      committed: int64?
+    }
+  }
+
+  mutation update_opportunity {
+    auth: authenticated
+    idempotency: idempotent
+    input {
+      id: string
+      patch: json
+    }
+    output {
+      committed: int64?
+    }
+  }
+
+  mutation update_lead {
+    auth: authenticated
+    idempotency: idempotent
+    input {
+      id: string
+      patch: json
+    }
+    output {
+      committed: int64?
+    }
+  }
+
+  mutation close_opportunity {
+    auth: authenticated
+    idempotency: idempotent
+    input {
+      id: string
+      outcome: string
+    }
+    output {
+      committed: int64?
+    }
+  }
+}
