@@ -1,19 +1,54 @@
 /// An unqualified prospect — the top of the funnel, before they're worth an account + opportunity. Convert a qualified lead into a contact and a deal.
 @label("Lead")
 table leads extends Record {
-  tenant_id: uuid @label("Tenant")
-  owner_id: uuid? @label("Owner")
-  first_name: string @label("First name") @max(120)
-  last_name: string? @label("Last name") @max(120)
-  email: string? @label("Email") @max(320)
-  phone: string? @label("Phone") @max(40)
-  company: string? @label("Company") @max(200)
-  title: string? @label("Job title") @max(160)
-  status: string? = "new" @label("Status") @in(["new", "working", "qualified", "unqualified"])
-  source: string? @label("Source") @in(["web", "referral", "event", "outbound", "partner", "other"])
-  rating: string? @label("Rating") @in(["hot", "warm", "cold"])
-  converted: bool? = false @label("Converted")
-  converted_contact_id: uuid? -> contacts.id @label("Converted contact") @on_delete("set_null")
+  @label("Tenant")
+  tenant_id: uuid
+
+  @label("Owner")
+  owner_id: uuid?
+
+  @label("First name")
+  @max(120)
+  first_name: string
+
+  @label("Last name")
+  @max(120)
+  last_name: string?
+
+  @label("Email")
+  @max(320)
+  email: string?
+
+  @label("Phone")
+  @max(40)
+  phone: string?
+
+  @label("Company")
+  @max(200)
+  company: string?
+
+  @label("Job title")
+  @max(160)
+  title: string?
+
+  @label("Status")
+  @in(["new", "working", "qualified", "unqualified"])
+  status: string? = "new"
+
+  @label("Source")
+  @in(["web", "referral", "event", "outbound", "partner", "other"])
+  source: string?
+
+  @label("Rating")
+  @in(["hot", "warm", "cold"])
+  rating: string?
+
+  @label("Converted")
+  converted: bool? = false
+
+  @label("Converted contact")
+  @on_delete("set_null")
+  converted_contact_id: uuid? -> contacts.id
 
   index (tenant_id, status)
   index (tenant_id, owner_id)

@@ -1,15 +1,27 @@
 /// A stage in your sales pipeline. These are DATA, not hard-coded — rename them, reorder them, add your own. That's the point: your process, not the vendor's.
 @label("Pipeline stage")
 table pipeline_stages extends Record {
-  tenant_id: uuid @label("Tenant")
-  name: string @label("Stage name") @max(80)
-  position: int64 @label("Order") @min(0)
+  @label("Tenant")
+  tenant_id: uuid
+
+  @label("Stage name")
+  @max(80)
+  name: string
+
+  @label("Order")
+  @min(0)
+  position: int64
+
   @label("Win probability %")
   @min(0)
   @max(100)
   probability: int64? = 0
-  is_won: bool? = false @label("Closed-won stage")
-  is_lost: bool? = false @label("Closed-lost stage")
+
+  @label("Closed-won stage")
+  is_won: bool? = false
+
+  @label("Closed-lost stage")
+  is_lost: bool? = false
 
   index (tenant_id, position)
 

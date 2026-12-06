@@ -1,15 +1,36 @@
 /// A logged interaction — a call, email, meeting, note, or task — attached to any record (account, contact, lead, or opportunity). The timeline of what actually happened.
 @label("Activity")
 table activities extends Record {
-  tenant_id: uuid @label("Tenant")
-  owner_id: uuid? @label("Owner")
-  kind: string = "note" @label("Kind") @in(["call", "email", "meeting", "note", "task"])
-  subject: string @label("Subject") @max(280)
-  body: string? @label("Details") @sanitize("strip_html")
-  related_type: string? @label("Related to") @in(["account", "contact", "lead", "opportunity"])
-  related_id: uuid? @label("Related record")
-  due_at: timestamp? @label("Due / scheduled")
-  completed: bool? = false @label("Completed")
+  @label("Tenant")
+  tenant_id: uuid
+
+  @label("Owner")
+  owner_id: uuid?
+
+  @label("Kind")
+  @in(["call", "email", "meeting", "note", "task"])
+  kind: string = "note"
+
+  @label("Subject")
+  @max(280)
+  subject: string
+
+  @label("Details")
+  @sanitize("strip_html")
+  body: string?
+
+  @label("Related to")
+  @in(["account", "contact", "lead", "opportunity"])
+  related_type: string?
+
+  @label("Related record")
+  related_id: uuid?
+
+  @label("Due / scheduled")
+  due_at: timestamp?
+
+  @label("Completed")
+  completed: bool? = false
 
   index (tenant_id, related_type, related_id)
   index (tenant_id, owner_id, completed)

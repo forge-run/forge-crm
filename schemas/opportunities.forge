@@ -1,20 +1,47 @@
 /// A deal in flight — an amount, a close date, and a stage it's moving through. The thing the whole CRM exists to close.
 @label("Opportunity")
 table opportunities extends Record {
-  tenant_id: uuid @label("Tenant")
-  owner_id: uuid? @label("Owner")
-  name: string @label("Opportunity name") @max(200)
-  account_id: uuid? -> accounts.id @label("Account") @on_delete("set_null")
-  stage_id: uuid? -> pipeline_stages.id @label("Stage") @on_delete("set_null")
-  amount: float64? @label("Amount") @min(0)
-  currency: string? = "USD" @label("Currency") @max(3)
-  status: string? = "open" @label("Status") @in(["open", "won", "lost"])
+  @label("Tenant")
+  tenant_id: uuid
+
+  @label("Owner")
+  owner_id: uuid?
+
+  @label("Opportunity name")
+  @max(200)
+  name: string
+
+  @label("Account")
+  @on_delete("set_null")
+  account_id: uuid? -> accounts.id
+
+  @label("Stage")
+  @on_delete("set_null")
+  stage_id: uuid? -> pipeline_stages.id
+
+  @label("Amount")
+  @min(0)
+  amount: float64?
+
+  @label("Currency")
+  @max(3)
+  currency: string? = "USD"
+
+  @label("Status")
+  @in(["open", "won", "lost"])
+  status: string? = "open"
+
   @label("Probability %")
   @min(0)
   @max(100)
   probability: int64?
-  close_date: date? @label("Expected close")
-  description: string? @label("Description") @sanitize("strip_html")
+
+  @label("Expected close")
+  close_date: date?
+
+  @label("Description")
+  @sanitize("strip_html")
+  description: string?
 
   index (tenant_id, stage_id)
   index (tenant_id, status)
