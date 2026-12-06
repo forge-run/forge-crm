@@ -4,7 +4,10 @@ table pipeline_stages extends Record {
   tenant_id: uuid @label("Tenant")
   name: string @label("Stage name") @max(80)
   position: int64 @label("Order") @min(0)
-  probability: int64? = 0 @label("Win probability %") @min(0) @max(100)
+  @label("Win probability %")
+  @min(0)
+  @max(100)
+  probability: int64? = 0
   is_won: bool? = false @label("Closed-won stage")
   is_lost: bool? = false @label("Closed-lost stage")
 

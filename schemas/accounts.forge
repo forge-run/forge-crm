@@ -6,8 +6,12 @@ table accounts extends Record {
   name: string @label("Account name") @max(200)
   domain: string? @label("Domain") @max(200)
   website: string? @label("Website") @max(400)
-  industry: string? @label("Industry") @in(["technology", "finance", "healthcare", "retail", "manufacturing", "media", "education", "government", "other"])
-  type: string? = "prospect" @label("Type") @in(["prospect", "customer", "partner", "former_customer", "other"])
+  @label("Industry")
+  @in(["technology", "finance", "healthcare", "retail", "manufacturing", "media", "education", "government", "other"])
+  industry: string?
+  @label("Type")
+  @in(["prospect", "customer", "partner", "former_customer", "other"])
+  type: string? = "prospect"
   employee_count: int64? @label("Employees") @min(0)
   annual_revenue: float64? @label("Annual revenue") @min(0)
   phone: string? @label("Phone") @max(40)

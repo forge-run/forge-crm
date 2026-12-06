@@ -9,7 +9,10 @@ table opportunities extends Record {
   amount: float64? @label("Amount") @min(0)
   currency: string? = "USD" @label("Currency") @max(3)
   status: string? = "open" @label("Status") @in(["open", "won", "lost"])
-  probability: int64? @label("Probability %") @min(0) @max(100)
+  @label("Probability %")
+  @min(0)
+  @max(100)
+  probability: int64?
   close_date: date? @label("Expected close")
   description: string? @label("Description") @sanitize("strip_html")
 
